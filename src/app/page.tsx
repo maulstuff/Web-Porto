@@ -1,844 +1,515 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import { motion } from "framer-motion";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import MotionReveal from "@/components/MotionReveal";
+import {
+  EXPERIENCES,
+  FAQS,
+  PROCESS_STEPS,
+  PROJECTS,
+  SERVICES,
+  imageUrl,
+} from "@/data/portfolio";
+import { CV_PATH, PERSON_NAME, SITE_NAME } from "@/lib/site";
 
-const services = [
-  {
-    n: "01",
-    title: "UX RESEARCH & STRATEGY",
-    text: "Understanding user needs through research, identifying pain points, and turning insights into a clear product strategy. I use these findings to shape user journeys and prioritize the problems that matter most.",
-    kind: "text",
-  },
-  {
-    n: "02",
-    title: "UI DESIGN",
-    text: "Designing clean, accessible interfaces with thoughtful hierarchy, typography, and visual consistency. Every screen is crafted to feel intuitive, communicate clearly, and support users across different devices.",
-    kind: "text",
-  },
-  {
-    n: "03",
-    title: "PROTOTYPING & TESTING",
-    text: "Making ideas tangible with interactive prototypes and validating flows before development. Testing key interactions early helps uncover friction, refine user journeys, and give the team confidence in the final direction.",
-    kind: "text",
-  },
-  {
-    n: "04",
-    title: "DESIGN SYSTEMS",
-    text: "Building reusable components, clear usage rules, and practical documentation to keep digital products consistent. A scalable design system helps teams work faster while maintaining quality across every screen.",
-    kind: "text",
-  },
-  {
-    n: "05",
-    title: "PRODUCT DESIGN",
-    text: "Connecting user needs with business goals to shape useful, intuitive digital products from discovery to delivery. I balance functionality, visual clarity, and real-world constraints to create experiences that work as a whole.",
-    kind: "text",
-  },
-  { n: "06", title: "CREATIVE DIRECTION", text: " ", kind: "image" },
+const HERO_DISCIPLINES = [
+  "UI/UX Design",
+  "Web & Product Design",
+  "SaaS Dashboards",
+  "Mobile Apps",
+  "Design Systems",
 ];
-
-const projects = [
-  {
-    n: "001.",
-    title: "Archy Industries",
-    slug: "archy-industries",
-    year: "2023",
-    category: "INDUSTRIAL DESIGN",
-    image: "photo-1531058020387-3be344556be6",
-    className: "project-large",
-    alt: "Sculptural dark product design",
-  },
-  {
-    n: "002.",
-    title: "Madhouse",
-    slug: "madhouse",
-    year: "2023",
-    category: "CREATIVE & DIGITAL AGENCY",
-    image: "photo-1506794778202-cad84cf45f1d",
-    className: "project-small",
-    alt: "Creative studio portrait",
-  },
-  {
-    n: "003.",
-    title: "Atexco",
-    slug: "atexco",
-    year: "2023",
-    category: "INDUSTRIAL & DIGITAL PRINTING",
-    image: "photo-1557682250-33bd709cbe85",
-    className: "project-center",
-    alt: "Abstract monochrome brand texture",
-  },
-  {
-    n: "004.",
-    title: "Putra Mutiara Jaya",
-    slug: "putra-mutiara-jaya",
-    year: "2024",
-    category: "INDUSTRIAL PRINTING SOLUTIONS",
-    image: "photo-1518770660439-4636190af475",
-    className: "project-small project-four",
-    alt: "Minimal technology product",
-  },
-  {
-    n: "006.",
-    title: "The Aesthetics Skin",
-    slug: "the-aesthetics-skin",
-    year: "2025",
-    category: "BEAUTY & SKINCARE E-COMMERCE",
-    image: "photo-1534528741775-53994a69daeb",
-    className: "project-large project-six",
-    alt: "Minimal fashion portrait",
-  },
-];
-
-const imageUrl = (id: string, width = 1000) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;
-
-function CountUp({
-  value,
-  duration = 1800,
-}: {
-  value: number;
-  duration?: number;
-}) {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    let frame = 0;
-    let startTime = 0;
-    const tick = (time: number) => {
-      if (!startTime) startTime = time;
-      const progress = Math.min((time - startTime) / duration, 1);
-      // Ease-out keeps the count readable while still feeling smooth.
-      const eased = 1 - Math.pow(1 - progress, 4);
-      setCount(Math.round(value * eased));
-      if (progress < 1) frame = window.requestAnimationFrame(tick);
-    };
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, [value, duration]);
-
-  return (
-    <span aria-label={String(value)}>{String(count).padStart(2, "0")}</span>
-  );
-}
-
-function SectionMarker({ label }: { label: string }) {
-  return (
-    <div className="section-marker">
-      <span className="green-square" />
-      <span>{label}</span>
-    </div>
-  );
-}
-
-{
-}
-function Divider() {
-  return <div className="section-divider" aria-hidden="true" />;
-}
-
-function PillLink({
-  children = "Let’s Discuss",
-  dark = false,
-  href = "/contact",
-}: {
-  children?: React.ReactNode;
-  dark?: boolean;
-  href?: string;
-}) {
-  return (
-    <a className={`pill-link ${dark ? "pill-dark" : ""}`} href={href}>
-      {children}
-      <span className="pill-icon">
-        <ArrowUpRight size={13} />
-      </span>
-    </a>
-  );
-}
 
 export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  // Add reveal classes before the first paint, then reveal each card only when it enters the viewport.
-  useEffect(() => {
-    document.documentElement.classList.add("js-scroll-reveal");
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        ".page-shell > section.section-pad:not(.about)",
-      ),
-    );
-    const revealItems = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        ".about-copy, .services-grid > .service-card, .project-card, .process-grid > .process-card, .faq-list > .faq-item, .case-study-feature, .collaboration-grid > *",
-      ),
-    );
-
-    if (!("IntersectionObserver" in window)) {
-      [...sections, ...revealItems].forEach((item) =>
-        item.classList.add("is-revealed"),
-      );
-      return;
-    }
-
-    // Respect accessibility preferences while keeping the layout visible.
-    if (reduceMotion) {
-      [...sections, ...revealItems].forEach((item) =>
-        item.classList.add("is-revealed"),
-      );
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries, currentObserver) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-revealed");
-            currentObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -8% 0px" },
-    );
-
-    [...sections, ...revealItems].forEach((item) => {
-      item.classList.add("scroll-reveal");
-      if (revealItems.includes(item)) {
-        const siblings = item.parentElement
-          ? Array.from(item.parentElement.children)
-          : [];
-        const siblingIndex = siblings.indexOf(item);
-        item.style.setProperty(
-          "--reveal-delay",
-          `${(Math.max(0, siblingIndex) % 5) * 85}ms`,
-        );
-      }
-      observer.observe(item);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const faqs = [
-    {
-      question: "What kind of projects do you work on?",
-      answer:
-        "I focus on UI/UX and product design for websites, dashboards, and digital products — from improving an existing experience to shaping a new idea.",
-    },
-    {
-      question: "What does your design process look like?",
-      answer:
-        "I usually start by understanding the goals and user needs, then define the structure, explore interface concepts, build prototypes, and refine the design with feedback.",
-    },
-    {
-      question: "How long does a project usually take?",
-      answer:
-        "It depends on the scope, complexity, and feedback rounds. A focused design task may take a few days, while a larger product or website can take several weeks.",
-    },
-    {
-      question: "Can I request revisions?",
-      answer:
-        "Absolutely. Feedback is part of the process. We’ll align on the project scope and review milestones so there’s room to refine the design in the right direction.",
-    },
-    {
-      question: "What tools do you use?",
-      answer:
-        "My workflow can include Figma for interface design and prototyping, alongside collaboration and documentation tools to keep decisions and handoff clear.",
-    },
-  ];
-
   return (
-    <main>
-      <section className="hero" id="home">
-        <div className="hero-glow hero-glow-green" />
-        <div className="hero-glow hero-glow-blue" />
-        <header className="topbar">
-          <a href="#home" className="brand" aria-label="Amertha Home">
-            <Image
-              src="/images/mlstvff-logo-white.svg"
-              alt="Amertha"
-              width={120}
-              height={30}
-              priority
-            />
-          </a>
-          <button
-            className="menu-toggle"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-          >
-            {menuOpen ? <X size={19} /> : <Menu size={19} />}
-          </button>
-          <nav className={menuOpen ? "nav-links nav-open" : "nav-links"}>
-            <a href="/about" onClick={() => setMenuOpen(false)}>
-              About
-            </a>
-            <a href="#projects" onClick={() => setMenuOpen(false)}>
-              Projects
-            </a>
-            <a href="#experience" onClick={() => setMenuOpen(false)}>
-              Experience
-            </a>
-            <a href="/contact" onClick={() => setMenuOpen(false)}>
-              Contact
-            </a>
-          </nav>
-          <div className="topbar-right">
-            <a href="/contact">Let’s Discuss</a>
-            <a
-              className="round-green"
-              href="/contact"
-              aria-label="Discuss a project"
-            >
-              <ArrowUpRight size={14} />
-            </a>
-          </div>
-        </header>
+    <main id="home">
+      <div className="hero-wrapper">
+        <div className="hero__grid-bg" aria-hidden="true" />
+        <div className="hero__glow hero__glow--primary" aria-hidden="true" />
+        <div className="hero__glow hero__glow--secondary" aria-hidden="true" />
 
-        <div className="hero-content">
-          <motion.h1
-            className="hero-logo-heading"
-            initial={{ opacity: 0, y: 25 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-          >
-            <Image
-              src="/images/mlstvff-logo-white.svg"
-              alt="Amertha"
-              width={1036}
-              height={251}
-              priority
-              className="hero-logo-image"
-            />
-          </motion.h1>
-          <div className="hero-bottom">
-            <div className="stats" aria-label="Portfolio overview">
-              <div>
-                <strong>
-                  <CountUp value={projects.length} />
-                </strong>
-                <span>Featured projects</span>
+        <SiteHeader variant="dark" />
+
+        <section className="hero" aria-label="Introduction">
+          <div className="container hero__inner">
+            <div className="hero__center">
+              <motion.h1
+                className="hero__wordmark-wrap"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <Image
+                  src="/images/mlstvff-logo-white.svg"
+                  alt={SITE_NAME}
+                  width={1036}
+                  height={251}
+                  priority
+                  className="hero__wordmark"
+                />
+              </motion.h1>
+
+              <motion.p
+                className="hero__headline"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.6,
+                  delay: 0.1,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                UI/UX & Product Design by <strong>{PERSON_NAME}</strong> —
+                turning complex workflows into clear, human-centered digital
+                experiences.
+              </motion.p>
+
+              <motion.div
+                className="hero__tags"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.55,
+                  delay: 0.18,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                {HERO_DISCIPLINES.map((tag) => (
+                  <span key={tag} className="hero__tag">
+                    {tag}
+                  </span>
+                ))}
+              </motion.div>
+            </div>
+
+            <motion.div
+              className="hero__bottom"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.6,
+                delay: 0.24,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              <p className="hero__summary">
+                Designing thoughtful websites, mobile apps, and dashboards that
+                align user clarity with measurable business goals.
+              </p>
+
+              <div className="hero__cta-row">
+                <Link href="/contact" className="btn-pill btn-pill--light">
+                  <span>Let’s Discuss</span>
+                  <span className="btn-pill__icon">
+                    <ArrowUpRight size={15} />
+                  </span>
+                </Link>
+                <Link href="/projects" className="btn-pill btn-pill--ghost-dark">
+                  <span>View Projects</span>
+                  <ArrowUpRight size={15} />
+                </Link>
               </div>
-              <div>
-                <strong>
-                  <CountUp value={services.length} />
-                </strong>
-                <span>Clients & Collaborations</span>
+            </motion.div>
+          </div>
+        </section>
+      </div>
+
+      {/* INTRODUCTION / ABOUT */}
+      <section className="section" id="about">
+        <div className="container">
+          <MotionReveal>
+            <div className="home-about__grid">
+              <div className="home-about__media">
+                <Image
+                  src={imageUrl("photo-1500648767791-00dcc994a43e", 1000)}
+                  alt={`Portrait representing ${PERSON_NAME}`}
+                  fill
+                  sizes="(max-width: 860px) 100vw, 38vw"
+                />
+                <div className="home-about__badge">
+                  <div>
+                    <strong>{PERSON_NAME}</strong>
+                    <span>UI/UX & Product Designer</span>
+                  </div>
+                  <span className="home-about__badge-pill">Jakarta, ID</span>
+                </div>
               </div>
-              <div>
-                <strong>
-                  <CountUp value={4} />
-                </strong>
-                <span>Design stages</span>
+
+              <div className="home-about__content">
+                <span className="eyebrow">
+                  <span className="eyebrow__dot" />
+                  INTRODUCTION
+                </span>
+
+                <h2>
+                  I craft thoughtful digital products that turn bold ideas into{" "}
+                  <span>clear, intuitive, and memorable</span> experiences.
+                </h2>
+
+                <div className="home-about__body">
+                  <p>
+                    {SITE_NAME} is the independent design practice of{" "}
+                    {PERSON_NAME}. With over 3 years of experience across
+                    fintech education, agencies, maritime telemetry, and mobile
+                    startups, I bridge user behavior with crisp interface craft.
+                  </p>
+                  <p>
+                    From initial research and information architecture to
+                    scalable Figma design systems and developer handoff, my
+                    focus is making complex products feel effortless to use.
+                  </p>
+                </div>
+
+                <div className="home-about__actions">
+                  <Link href="/about" className="btn-pill btn-pill--dark">
+                    <span>More About Me</span>
+                    <span className="btn-pill__icon">
+                      <ArrowUpRight size={15} />
+                    </span>
+                  </Link>
+                  <a className="btn-pill btn-pill--outline" href={CV_PATH} download>
+                    <Download size={15} />
+                    <span>Download CV</span>
+                  </a>
+                </div>
               </div>
             </div>
-            <div className="hero-intro">
-              <p>
-                Hi, I’m Maulana Akbar Kusuma, a UI/UX designer from Indonesia. I
-                design clear, thoughtful digital experiences for websites,
-                dashboards, and products.
+          </MotionReveal>
+        </div>
+      </section>
+
+      {/* CAPABILITIES / SERVICES */}
+      <section className="section section--bordered section--subtle" id="services">
+        <div className="container">
+          <MotionReveal>
+            <div className="section-header">
+              <div className="section-header__copy">
+                <span className="eyebrow">
+                  <span className="eyebrow__dot" />
+                  CAPABILITIES
+                </span>
+                <h2>
+                  How I help teams <span>design & ship.</span>
+                </h2>
+              </div>
+              <p className="section-header__sub">
+                Structured product thinking paired with sharp visual execution
+                across every stage of a digital product.
               </p>
-              <PillLink />
+            </div>
+          </MotionReveal>
+
+          <div className="services-grid">
+            {SERVICES.map((service, index) => (
+              <MotionReveal key={service.number} delay={index * 0.05}>
+                <article className="service-card" style={{ height: "100%" }}>
+                  <div className="service-card__top">
+                    <span className="service-card__num">{service.number}</span>
+                  </div>
+                  <h3>{service.title}</h3>
+                  <p>{service.description}</p>
+                  <div className="service-card__tags">
+                    {service.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                </article>
+              </MotionReveal>
+            ))}
+
+            <MotionReveal delay={0.25}>
+              <article
+                className="service-card service-card--cta"
+                style={{ height: "100%" }}
+              >
+                <div className="service-card__top">
+                  <span className="service-card__num">06</span>
+                </div>
+                <div>
+                  <h3>Need a design partner for your next release?</h3>
+                  <p style={{ marginTop: 12 }}>
+                    Share your goals or existing product, and we can map out a
+                    practical scope together.
+                  </p>
+                </div>
+                <div style={{ marginTop: 20 }}>
+                  <Link href="/contact" className="btn-pill btn-pill--light">
+                    <span>Start a Conversation</span>
+                    <span className="btn-pill__icon">
+                      <ArrowUpRight size={15} />
+                    </span>
+                  </Link>
+                </div>
+              </article>
+            </MotionReveal>
+          </div>
+        </div>
+      </section>
+
+      {/* SELECTED PROJECTS */}
+      <section className="section section--bordered" id="projects">
+        <div className="container">
+          <MotionReveal>
+            <div className="section-header">
+              <div className="section-header__copy">
+                <span className="eyebrow">
+                  <span className="eyebrow__dot" />
+                  SELECTED WORK (0{PROJECTS.length})
+                </span>
+                <h2>
+                  Featured projects & <span>case studies.</span>
+                </h2>
+              </div>
+              <Link href="/projects" className="inline-link">
+                <span>View all projects</span>
+                <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          </MotionReveal>
+
+          <div className="projects-bento">
+            {PROJECTS.map((project, index) => {
+              const isFeature = project.featuredLayout === "feature";
+              return (
+                <MotionReveal
+                  key={project.slug}
+                  delay={index * 0.05}
+                  className={`project-card project-card--${project.featuredLayout}`}
+                >
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className="project-card__media"
+                    aria-label={`View ${project.title} case study`}
+                  >
+                    <Image
+                      src={imageUrl(project.image, 1400)}
+                      alt={project.alt}
+                      fill
+                      sizes={
+                        isFeature
+                          ? "(max-width: 860px) 100vw, 56vw"
+                          : "(max-width: 860px) 100vw, 48vw"
+                      }
+                    />
+                    <span className="project-card__scrim" aria-hidden="true" />
+                    <span className="project-card__hover-pill" aria-hidden="true">
+                      View case study <ArrowUpRight size={13} />
+                    </span>
+                  </Link>
+
+                  <div className="project-card__meta">
+                    <div className="project-card__top-meta">
+                      <span className="project-card__num">{project.number}.</span>
+                      <span className="project-card__category">
+                        {project.category}
+                      </span>
+                    </div>
+
+                    <div className="project-card__title-row">
+                      <Link href={`/projects/${project.slug}`}>
+                        <h3 className="project-card__title">{project.title}</h3>
+                      </Link>
+                      <span className="project-card__year">{project.year}</span>
+                    </div>
+
+                    <p className="project-card__summary">{project.summary}</p>
+
+                    {isFeature && (
+                      <>
+                        <div className="project-card__deliverables">
+                          {project.deliverables.map((item) => (
+                            <span key={item}>{item}</span>
+                          ))}
+                        </div>
+                        <div style={{ marginTop: 12 }}>
+                          <Link
+                            href={`/projects/${project.slug}`}
+                            className="inline-link"
+                          >
+                            <span>Read case study</span>
+                            <ArrowUpRight size={15} />
+                          </Link>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </MotionReveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* CAREER EXPERIENCE */}
+      <section
+        className="section section--bordered section--subtle"
+        id="experience"
+      >
+        <div className="container">
+          <MotionReveal>
+            <div className="section-header">
+              <div className="section-header__copy">
+                <span className="eyebrow">
+                  <span className="eyebrow__dot" />
+                  CAREER JOURNEY
+                </span>
+                <h2>
+                  Work <span>experience.</span>
+                </h2>
+              </div>
+              <p className="section-header__sub">
+                Over 3 years designing products across Indonesia and remote
+                international teams — from agencies to fintech education and
+                maritime SaaS.
+              </p>
+            </div>
+          </MotionReveal>
+
+          <div className="experience-list">
+            {EXPERIENCES.map((item, index) => (
+              <MotionReveal key={`${item.company}-${item.period}`} delay={index * 0.04}>
+                <article
+                  className={`experience-card${item.current ? " experience-card--current" : ""}`}
+                >
+                  <div className="experience-card__aside">
+                    <span className="experience-card__period">
+                      {item.period}
+                    </span>
+                    <span className="experience-card__location">
+                      {item.location}
+                    </span>
+                    <div className="experience-card__badges">
+                      {item.current && (
+                        <span className="experience-badge experience-badge--current">
+                          Current Role
+                        </span>
+                      )}
+                      <span className="experience-badge">{item.type}</span>
+                    </div>
+                  </div>
+
+                  <div className="experience-card__main">
+                    <h3>{item.company}</h3>
+                    <p className="experience-card__role">{item.role}</p>
+                    <p className="experience-card__summary">{item.summary}</p>
+                    <ul className="experience-card__points">
+                      {item.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              </MotionReveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* DESIGN PROCESS */}
+      <section className="section section--bordered" id="process">
+        <div className="container">
+          <MotionReveal>
+            <div className="section-header">
+              <div className="section-header__copy">
+                <span className="eyebrow">
+                  <span className="eyebrow__dot" />
+                  HOW I WORK
+                </span>
+                <h2>
+                  Design process — <span>from insight to impact.</span>
+                </h2>
+              </div>
+              <p className="section-header__sub">
+                Good design is more than polish. It starts with asking sharper
+                questions, structuring flows clearly, and validating details
+                before code is written.
+              </p>
+            </div>
+          </MotionReveal>
+
+          <div className="process-grid">
+            {PROCESS_STEPS.map((step, index) => (
+              <MotionReveal key={step.number} delay={index * 0.06}>
+                <article
+                  className={`process-card${step.featured ? " process-card--featured" : ""}`}
+                  style={{ height: "100%" }}
+                >
+                  <span className="process-card__num">{step.number}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                  <div className="process-card__output">
+                    <span>KEY OUTPUT</span>
+                    <strong>{step.output}</strong>
+                  </div>
+                </article>
+              </MotionReveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="section section--bordered section--subtle" id="faq">
+        <div className="container">
+          <div className="faq-layout">
+            <MotionReveal className="faq-intro">
+              <span className="eyebrow">
+                <span className="eyebrow__dot" />
+                FAQ
+              </span>
+              <h2>
+                Questions, <span>answered.</span>
+              </h2>
+              <p>
+                A quick overview of how I collaborate, typical project scopes,
+                and what to expect when working together.
+              </p>
+              <Link href="/contact" className="inline-link">
+                <span>Have another question? Let’s talk</span>
+                <ArrowUpRight size={15} />
+              </Link>
+            </MotionReveal>
+
+            <div className="faq-list">
+              {FAQS.map((faq, index) => {
+                const isOpen = openFaq === index;
+                return (
+                  <MotionReveal key={faq.question} delay={index * 0.04}>
+                    <article className={`faq-item${isOpen ? " is-open" : ""}`}>
+                      <button
+                        type="button"
+                        className="faq-question"
+                        onClick={() => setOpenFaq(isOpen ? null : index)}
+                        aria-expanded={isOpen}
+                      >
+                        <span>{faq.question}</span>
+                        <span className="faq-toggle" aria-hidden="true">
+                          {isOpen ? "−" : "+"}
+                        </span>
+                      </button>
+                      {isOpen && (
+                        <div className="faq-answer">
+                          <p>{faq.answer}</p>
+                        </div>
+                      )}
+                    </article>
+                  </MotionReveal>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
-      <div className="page-shell">
-        <section className="about section-pad" id="about">
-          <Divider />
-          <div className="about-grid about-editorial">
-            <div className="about-label">
-              <SectionMarker label="INTRODUCTION" />
-            </div>
-
-            <div className="about-composition">
-              <div className="about-hero-composition">
-                <div className="about-visual about-visual-overlap">
-                  <Image
-                    src={imageUrl("photo-1500648767791-00dcc994a43e", 1100)}
-                    alt="Portrait representing the designer behind Amertha"
-                    fill
-                    sizes="(max-width: 760px) 100vw, 42vw"
-                    priority={false}
-                  />
-                </div>
-                <div className="about-copy about-copy-reference">
-                  <h2>
-                    <span>I craft thoughtful digital experiences that</span>
-                    <span>turn bold ideas into clear, compelling,</span>
-                    <span className="about-headline-indented">
-                      and memorable brand
-                    </span>
-                    <span className="about-headline-indented">
-                      experiences built to truly
-                    </span>
-                    <span className="about-headline-indented">stand out.</span>
-                  </h2>
-                </div>
-              </div>
-
-              <div className="about-lower">
-                <div
-                  className="about-visual about-visual-spacer"
-                  aria-hidden="true"
-                />
-
-                <div className="about-description">
-                  <p>
-                    Amertha is an independent design practice by Maulana Akbar
-                    Kusuma, creating thoughtful digital experiences for
-                    businesses, founders, and individuals.
-                  </p>
-
-                  <p className="about-description-secondary">
-                    From the first idea to the final interface, the focus is on
-                    making complex things feel clear, useful, and considered.
-                  </p>
-
-                  <div className="about-actions">
-                    <a className="text-link" href="/about">
-                      More about me <ArrowUpRight size={13} />
-                    </a>
-                    <a
-                      className="cv-download"
-                      href="/CV - Maulana Akbar Kusuma 2026 - English.pdf"
-                      download
-                    >
-                      Download CV <ArrowUpRight size={13} />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section className="projects section-pad" id="projects">
-          <Divider />
-          <div className="project-grid">
-            {projects.map((project) => (
-              <article
-                className={`project-card ${project.className}`}
-                key={project.n}
-              >
-                <a
-                  className="project-image"
-                  href={`/projects/${project.slug}`}
-                  aria-label={`View project details for ${project.title}`}
-                >
-                  <Image
-                    src={imageUrl(project.image, 1400)}
-                    alt={project.alt}
-                    fill
-                    sizes="(max-width: 700px) 100vw, 50vw"
-                  />
-                  <span className="view-project">
-                    VIEW <ArrowUpRight size={12} />
-                  </span>
-                </a>
-                <div className="project-meta">
-                  <span className="project-number">{project.n}</span>
-                  <div className="project-name">
-                    <strong>{project.title}</strong>
-                    <span>{project.year}</span>
-                  </div>
-                  <span className="project-category">{project.category}</span>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="experience-section section-pad" id="experience">
-          <div className="experience-grid">
-            <div className="experience-content">
-              <header className="experience-heading">
-                <h2>Experience</h2>
-                <p>
-                  A journey shaped by design, collaboration, and continuous
-                  learning.
-                </p>
-              </header>
-
-              <div className="experience-list">
-                <article className="experience-item">
-                  <div className="experience-role">UI/UX Designer</div>
-                  <div className="experience-thumbnail" aria-hidden="true">
-                    <Image
-                      src={imageUrl("photo-1557682250-33bd709cbe85", 800)}
-                      alt="Abstract blue gradient design"
-                      fill
-                      sizes="(max-width: 760px) 100vw, 24vw"
-                    />
-                  </div>
-
-                  <div className="experience-details">
-                    <h3>Astronacci International</h3>
-                    <span className="experience-year">2024 — Present</span>
-
-                    <ul className="experience-points">
-                      <li>
-                        Designed intuitive and user-centered UI/UX for web and
-                        mobile applications based on business and user
-                        requirements.
-                      </li>
-                      <li>
-                        Created wireframes, mockups, and high-fidelity
-                        prototypes using Figma.
-                      </li>
-                      <li>
-                        Collaborated with developers and stakeholders to ensure
-                        accurate design implementation.
-                      </li>
-                      <li>
-                        Designed engaging visual assets and Instagram feed
-                        content aligned with the company branding and marketing
-                        strategy.
-                      </li>
-                      <li>
-                        Maintained design consistency by applying design systems
-                        and visual guidelines across digital products.
-                      </li>
-                    </ul>
-                  </div>
-                </article>
-
-                <article className="experience-item">
-                  <div className="experience-role">UI/UX Designer</div>
-                  <div className="experience-thumbnail" aria-hidden="true">
-                    <Image
-                      src={imageUrl("photo-1518770660439-4636190af475", 800)}
-                      alt="Abstract blue and violet digital artwork"
-                      fill
-                      sizes="(max-width: 760px) 100vw, 24vw"
-                    />
-                  </div>
-                  <div className="experience-details">
-                    <h3>Astronacci International</h3>
-                    <span className="experience-year">2024 — Present</span>
-
-                    <ul className="experience-points">
-                      <li>
-                        Designed intuitive and user-centered UI/UX for web and
-                        mobile applications based on business and user
-                        requirements.
-                      </li>
-                      <li>
-                        Created wireframes, mockups, and high-fidelity
-                        prototypes using Figma.
-                      </li>
-                      <li>
-                        Collaborated with developers and stakeholders to ensure
-                        accurate design implementation.
-                      </li>
-                      <li>
-                        Designed engaging visual assets and Instagram feed
-                        content aligned with the company branding and marketing
-                        strategy.
-                      </li>
-                      <li>
-                        Maintained design consistency by applying design systems
-                        and visual guidelines across digital products.
-                      </li>
-                    </ul>
-                  </div>
-                </article>
-
-                <article className="experience-item">
-                  <div className="experience-role">UI/UX Designer</div>
-                  <div className="experience-thumbnail" aria-hidden="true">
-                    <Image
-                      src={imageUrl("photo-1531058020387-3be344556be6", 800)}
-                      alt="Abstract dark blue digital artwork"
-                      fill
-                      sizes="(max-width: 760px) 100vw, 24vw"
-                    />
-                  </div>
-                  <div className="experience-details">
-                    <h3>Astronacci International</h3>
-                    <span className="experience-year">2024 — Present</span>
-
-                    <ul className="experience-points">
-                      <li>
-                        Designed intuitive and user-centered UI/UX for web and
-                        mobile applications based on business and user
-                        requirements.
-                      </li>
-                      <li>
-                        Created wireframes, mockups, and high-fidelity
-                        prototypes using Figma.
-                      </li>
-                      <li>
-                        Collaborated with developers and stakeholders to ensure
-                        accurate design implementation.
-                      </li>
-                      <li>
-                        Designed engaging visual assets and Instagram feed
-                        content aligned with the company branding and marketing
-                        strategy.
-                      </li>
-                      <li>
-                        Maintained design consistency by applying design systems
-                        and visual guidelines across digital products.
-                      </li>
-                    </ul>
-                  </div>
-                </article>
-
-                <article className="experience-item">
-                  <div className="experience-role">UI/UX Designer</div>
-                  <div className="experience-thumbnail" aria-hidden="true">
-                    <Image
-                      src={imageUrl("photo-1498050108023-c5249f4df085", 800)}
-                      alt="Abstract blue and purple visual composition"
-                      fill
-                      sizes="(max-width: 760px) 100vw, 24vw"
-                    />
-                  </div>
-                  <div className="experience-details">
-                    <h3>Astronacci International</h3>
-                    <span className="experience-year">2024 — Present</span>
-
-                    <ul className="experience-points">
-                      <li>
-                        Designed intuitive and user-centered UI/UX for web and
-                        mobile applications based on business and user
-                        requirements.
-                      </li>
-                      <li>
-                        Created wireframes, mockups, and high-fidelity
-                        prototypes using Figma.
-                      </li>
-                      <li>
-                        Collaborated with developers and stakeholders to ensure
-                        accurate design implementation.
-                      </li>
-                      <li>
-                        Designed engaging visual assets and Instagram feed
-                        content aligned with the company branding and marketing
-                        strategy.
-                      </li>
-                      <li>
-                        Maintained design consistency by applying design systems
-                        and visual guidelines across digital products.
-                      </li>
-                    </ul>
-                  </div>
-                </article>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section className="process section-pad" id="process">
-          <Divider />
-          <div className="process-heading">
-            <div>
-              <h2>
-                Design process<span>—</span>
-                <br />
-                from insight to impact.
-              </h2>
-            </div>
-            <p>
-              Good design is more than how it looks. It starts with
-              understanding the problem, exploring the right ideas, and refining
-              the details that make a product easier to use.
-            </p>
-          </div>
-          <div className="process-grid">
-            <article className="process-card">
-              <div className="process-card-top">
-                <span>01</span>
-              </div>
-              <h3>Discover</h3>
-              <p>
-                Understand the people, goals, and challenges behind the product
-                before jumping into solutions.
-              </p>
-              <div className="process-output">
-                <span>KEY OUTPUT</span>
-                <strong>Research & insights</strong>
-              </div>
-            </article>
-            <article className="process-card">
-              <div className="process-card-top">
-                <span>02</span>
-              </div>
-              <h3>Define</h3>
-              <p>
-                Turn what we learn into a clear problem statement, user flows,
-                and a focused product direction.
-              </p>
-              <div className="process-output">
-                <span>KEY OUTPUT</span>
-                <strong>Flows & structure</strong>
-              </div>
-            </article>
-            <article className="process-card process-card-featured">
-              <div className="process-card-top">
-                <span>03</span>
-              </div>
-              <h3>Design</h3>
-              <p>
-                Explore concepts and build a thoughtful interface with clear
-                hierarchy, useful interactions, and a consistent visual
-                language.
-              </p>
-              <div className="process-output">
-                <span>KEY OUTPUT</span>
-                <strong>UI & prototype</strong>
-              </div>
-            </article>
-            <article className="process-card">
-              <div className="process-card-top">
-                <span>04</span>
-              </div>
-              <h3>Validate & refine</h3>
-              <p>
-                Test key journeys, learn from feedback, and refine the
-                experience before handing it over for development.
-              </p>
-              <div className="process-output">
-                <span>KEY OUTPUT</span>
-                <strong>Tested handoff</strong>
-              </div>
-            </article>
-          </div>
-        </section>
-        <section className="faq section-pad" id="faq">
-          <Divider />
-          <div className="faq-layout">
-            <div className="faq-intro">
-              <h2>
-                Questions, <span>answered.</span>
-              </h2>
-              <p>
-                A few things you might want to know before we start working
-                together.
-              </p>
-              <a className="faq-contact-link" href="/contact">
-                Have another question?{" "}
-                <span>
-                  Let’s talk <ArrowUpRight size={13} />
-                </span>
-              </a>
-            </div>
-            <div className="faq-list">
-              {faqs.map((faq, index) => (
-                <article
-                  className={`faq-item ${openFaq === index ? "faq-item-open" : ""}`}
-                  key={faq.question}
-                >
-                  <button
-                    className="faq-question"
-                    onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                    aria-expanded={openFaq === index}
-                  >
-                    <span>{faq.question}</span>
-                    <span className="faq-toggle" aria-hidden="true">
-                      {openFaq === index ? "−" : "+"}
-                    </span>
-                  </button>
-                  {openFaq === index && (
-                    <div className="faq-answer">
-                      <p>{faq.answer}</p>
-                    </div>
-                  )}
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <footer className="footer section-pad" id="contact">
-          <div className="footer-shell">
-            <div className="footer-card">
-              <div className="footer-top">
-                <div className="footer-about">
-                  <a
-                    className="brand footer-brand"
-                    href="#home"
-                    aria-label="MLSTVFF — Home"
-                  >
-                    <Image
-                      src="/images/mlstvff-logo-black.svg"
-                      alt="MLSTVFF"
-                      width={180}
-                      height={44}
-                      className="footer-logo-image"
-                    />
-                  </a>
-
-                  <p>
-                    Turning ideas into clear, useful digital experiences through
-                    thoughtful UI/UX and product design.
-                  </p>
-                  <a
-                    className="pill-link footer-cv-link"
-                    href="/CV - Maulana Akbar Kusuma 2026 - English.pdf"
-                    download
-                  >
-                    Download CV{" "}
-                    <span className="pill-icon">
-                      <ArrowUpRight size={13} />
-                    </span>
-                  </a>
-                </div>
-                <div className="footer-right-group">
-                  <div className="footer-links">
-                    <h4>Explore</h4>
-                    <a href="#home">Home</a>
-                    <a href="/about">About</a>
-                    <a href="#experience">Experience</a>
-                    <a href="#projects">Projects</a>
-                    <a href="/contact">Contact</a>
-                  </div>
-                  <div className="footer-connect">
-                    <h4>Let’s connect</h4>
-                    <div>
-                      <a
-                        href="https://dribbble.com/mlstvff"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Dribbble <ArrowUpRight size={12} />
-                      </a>
-                      <a
-                        href="https://instagram.com/mlstvff"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Instagram <ArrowUpRight size={12} />
-                      </a>
-                      <a
-                        href="https://id.linkedin.com/in/maulstuff"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        LinkedIn <ArrowUpRight size={12} />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="footer-bottom">
-                <span>
-                  © {new Date().getFullYear()} Amertha. All rights reserved.
-                </span>
-              </div>
-            </div>
-            <div className="footer-wordmark" aria-hidden="true">
-              AMERTHA
-            </div>
-          </div>
-        </footer>
-      </div>
+      <SiteFooter showCta />
     </main>
   );
 }

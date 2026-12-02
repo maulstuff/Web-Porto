@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "The contact form is not configured yet. Please email mlstvff1@gmail.com directly." }, { status: 503 });
     }
 
-    const from = process.env.CONTACT_FROM_EMAIL || "MLSTVFF Contact <onboarding@resend.dev>";
+    const from = process.env.CONTACT_FROM_EMAIL || "Amertha Contact <onboarding@resend.dev>";
     const recipient = process.env.CONTACT_TO_EMAIL || "mlstvff1@gmail.com";
     const safeName = name.replace(/[\r\n]/g, " ");
 
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
         reply_to: email,
         subject: `Portfolio inquiry — ${safeName} (${projectType})`,
         text: [
-          "You received a new message from the MLSTVFF portfolio contact form.",
+          "You received a new message from the Amertha portfolio contact form.",
           "",
           `Name: ${safeName}`,
           `Email: ${email}`,

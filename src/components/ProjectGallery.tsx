@@ -2,29 +2,27 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Expand, X } from "lucide-react";
+import { imageUrl, type ProjectGalleryItem } from "@/data/portfolio";
 
-const galleryImages = [
-  { id: "photo-1460925895917-afdab827c52f", title: "Overview", description: "A closer look at the main experience." },
-  { id: "photo-1559028012-481c04fa702d", title: "Interface details", description: "Visual language and layout exploration." },
-  { id: "photo-1558655146-d09347e92766", title: "Design system", description: "Color, typography, and component direction." },
-  { id: "photo-1551650975-87deedd944c3", title: "Mobile experience", description: "A responsive view of the product." },
-  { id: "photo-1517292987719-0369a794ec0f", title: "Product screens", description: "Selected screens from the concept." },
-];
+interface ProjectGalleryProps {
+  projectTitle: string;
+  images: ProjectGalleryItem[];
+}
 
-const imageSrc = (id: string, width = 1400) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;
-
-export default function ProjectGallery({ projectTitle }: { projectTitle: string }) {
+export default function ProjectGallery({
+  projectTitle,
+  images,
+}: ProjectGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const previous = useCallback(() => {
-    setActiveIndex((current) => (current - 1 + galleryImages.length) % galleryImages.length);
-  }, []);
+    setActiveIndex((current) => (current - 1 + images.length) % images.length);
+  }, [images.length]);
 
   const next = useCallback(() => {
-    setActiveIndex((current) => (current + 1) % galleryImages.length);
-  }, []);
+    setActiveIndex((current) => (current + 1) % images.length);
+  }, [images.length]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -41,63 +39,147 @@ export default function ProjectGallery({ projectTitle }: { projectTitle: string 
     };
   }, [lightboxOpen, next, previous]);
 
+  if (!images.length) return null;
+
   return (
     <>
-      <section className="detail-gallery" data-scroll-reveal aria-label={`${projectTitle} image gallery`}>
-        <div className="detail-gallery-heading">
-          <p className="detail-section-label">04 / PROJECT GALLERY</p>
-          <div className="detail-gallery-title-row">
+      <section
+        className="detail-gallery"
+        aria-label={`${projectTitle} visual gallery`}
+      >
+        <div className="detail-gallery__header">
+          <div>
+            <span className="eyebrow">
+              <span className="eyebrow__dot" />
+              05 / PROJECT GALLERY
+            </span>
             <h2>Inside the experience.</h2>
-            <p>A closer look at selected screens and visual details.</p>
           </div>
+          <p>Select any frame to inspect visual details in full view.</p>
         </div>
 
-        <div className="detail-gallery-track">
-          {galleryImages.map((image, index) => (
+        <div className="detail-gallery__grid">
+          {images.map((image, index) => (
             <button
-              className={`detail-gallery-card${index === activeIndex ? " is-active" : ""}`}
-              key={image.id}
+              className={`detail-gallery__card${index === activeIndex ? " is-active" : ""}`}
+              key={`${image.id}-${index}`}
               type="button"
               onClick={() => {
                 setActiveIndex(index);
                 setLightboxOpen(true);
               }}
-              aria-label={`View image ${index + 1}: ${image.title}`}
+              aria-label={`Expand ${image.title}`}
             >
-              <span className="detail-gallery-card-image">
-                <img src={imageSrc(image.id, 1000)} alt={`${projectTitle} — ${image.title}`} loading="lazy" />
-                <span className="detail-gallery-expand"><Expand size={17} /></span>
+              <span className="detail-gallery__media">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={imageUrl(image.id, 1100, 85)}
+                  alt={`${projectTitle} — ${image.title}`}
+                  loading="lazy"
+                />
+                <span className="detail-gallery__expand" aria-hidden="true">
+                  <Expand size={16} />
+                </span>
               </span>
-              <span className="detail-gallery-card-caption">
-                <span><strong>{image.title}</strong><small>{image.description}</small></span>
-                <span className="detail-gallery-index">0{index + 1}</span>
+              <span className="detail-gallery__caption">
+                <span>
+                  <strong>{image.title}</strong>
+                  <small>{image.description}</small>
+                </span>
+                <span className="detail-gallery__index">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
               </span>
             </button>
           ))}
         </div>
 
-        <div className="detail-gallery-bottom">
-          <span className="detail-gallery-count">0{activeIndex + 1} <i>/</i> 0{galleryImages.length}</span>
-          <div className="detail-gallery-controls">
-            <button type="button" onClick={previous} aria-label="Previous image"><ArrowLeft size={17} /></button>
-            <button type="button" onClick={next} aria-label="Next image"><ArrowRight size={17} /></button>
+        <div className="detail-gallery__bar">
+          <span className="detail-gallery__count">
+            {String(activeIndex + 1).padStart(2, "0")} <i>/</i>{" "}
+            {String(images.length).padStart(2, "0")}
+          </span>
+          <div className="detail-gallery__controls">
+            <button
+              type="button"
+              onClick={previous}
+              aria-label="Previous gallery item"
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              aria-label="Next gallery item"
+            >
+              <ArrowRight size={16} />
+            </button>
           </div>
-          <span className="detail-gallery-hint">SELECT AN IMAGE TO EXPAND</span>
         </div>
       </section>
 
       {lightboxOpen && (
-        <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label={`${projectTitle} gallery viewer`} onClick={() => setLightboxOpen(false)}>
-          <button className="gallery-lightbox-close" type="button" onClick={() => setLightboxOpen(false)} aria-label="Close image viewer"><X size={22} /></button>
-          <button className="gallery-lightbox-arrow gallery-lightbox-prev" type="button" onClick={(event) => { event.stopPropagation(); previous(); }} aria-label="Previous image"><ArrowLeft size={22} /></button>
-          <div className="gallery-lightbox-content" onClick={(event) => event.stopPropagation()}>
-            <img src={imageSrc(galleryImages[activeIndex].id, 2200)} alt={`${projectTitle} — ${galleryImages[activeIndex].title}`} />
-            <div className="gallery-lightbox-caption">
-              <div><span>0{activeIndex + 1} / 0{galleryImages.length}</span><h3>{galleryImages[activeIndex].title}</h3><p>{galleryImages[activeIndex].description}</p></div>
-              <span>{projectTitle}</span>
+        <div
+          className="gallery-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${projectTitle} lightbox`}
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button
+            className="gallery-lightbox__close"
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            aria-label="Close lightbox"
+          >
+            <X size={20} />
+          </button>
+
+          <button
+            className="gallery-lightbox__nav gallery-lightbox__nav--prev"
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              previous();
+            }}
+            aria-label="Previous image"
+          >
+            <ArrowLeft size={20} />
+          </button>
+
+          <div
+            className="gallery-lightbox__content"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={imageUrl(images[activeIndex].id, 2000, 90)}
+              alt={`${projectTitle} — ${images[activeIndex].title}`}
+            />
+            <div className="gallery-lightbox__caption">
+              <div>
+                <span>
+                  {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                  {String(images.length).padStart(2, "0")}
+                </span>
+                <h3>{images[activeIndex].title}</h3>
+                <p>{images[activeIndex].description}</p>
+              </div>
+              <span className="gallery-lightbox__project">{projectTitle}</span>
             </div>
           </div>
-          <button className="gallery-lightbox-arrow gallery-lightbox-next" type="button" onClick={(event) => { event.stopPropagation(); next(); }} aria-label="Next image"><ArrowRight size={22} /></button>
+
+          <button
+            className="gallery-lightbox__nav gallery-lightbox__nav--next"
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              next();
+            }}
+            aria-label="Next image"
+          >
+            <ArrowRight size={20} />
+          </button>
         </div>
       )}
     </>

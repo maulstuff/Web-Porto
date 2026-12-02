@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
+import { absoluteUrl, PERSON_NAME, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Contact — Maulana Akbar Kusuma | Amertha",
-  description: "Get in touch with Maulana Akbar Kusuma for UI/UX design, website design, product design, and creative collaborations.",
-  alternates: { canonical: "/contact" },
+  title: `Contact — ${PERSON_NAME}`,
+  description: `Get in touch with ${PERSON_NAME} (${SITE_NAME}) for UI/UX design, website design, product design, and creative collaborations.`,
+  alternates: absoluteUrl("/contact")
+    ? { canonical: absoluteUrl("/contact") }
+    : undefined,
   openGraph: {
-    title: "Contact — Maulana Akbar Kusuma | Amertha",
-    description: "Discuss a UI/UX design project or creative collaboration with Maulana Akbar Kusuma.",
+    title: `Contact — ${PERSON_NAME} | ${SITE_NAME}`,
+    description: `Discuss a UI/UX design project or creative collaboration with ${PERSON_NAME}.`,
     type: "website",
+    url: absoluteUrl("/contact"),
   },
 };
 
-export default function ContactLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function ContactLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return children;
 }

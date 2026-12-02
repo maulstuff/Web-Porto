@@ -1,15 +1,17 @@
-export const SITE_NAME = "MLSTVFF";
+export const SITE_NAME = "Amertha";
+export const SITE_HANDLE = "MLSTVFF";
 export const PERSON_NAME = "Maulana Akbar Kusuma";
-export const SITE_DESCRIPTION =
-  "Maulana Akbar Kusuma (MLSTVFF) is a UI/UX Designer from Indonesia focused on user-centered digital experiences, websites, dashboards, and product design.";
+export const PERSON_ROLE = "UI/UX & Product Designer";
+export const PERSON_LOCATION = "Jakarta, Indonesia";
+export const CONTACT_EMAIL = "mlstvff1@gmail.com";
+export const CV_PATH = "/CV - Maulana Akbar Kusuma 2026 - English.pdf";
 
-/**
- * Set NEXT_PUBLIC_SITE_URL to the real public URL before deploying.
- * Example: https://mlstvff.com
- * When unset, canonical URLs and the sitemap are intentionally omitted rather
- * than publishing localhost or a made-up domain to search engines.
- */
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "") || "";
+export const SITE_DESCRIPTION =
+  "Amertha is the UI/UX and product design portfolio of Maulana Akbar Kusuma — crafting clear, human-centered websites, mobile apps, dashboards, and design systems from Indonesia.";
+
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "") ||
+  "https://www.mlstvff.my.id";
 
 export function absoluteUrl(path = "/") {
   if (!SITE_URL) return undefined;

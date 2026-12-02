@@ -13,12 +13,13 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: 14,
-          background: "#080b09",
+          borderRadius: 16,
+          background: "linear-gradient(135deg, #06080f 0%, #0d1633 100%)",
+          border: "2px solid #0249d9",
           color: "#ffffff",
           fontSize: 24,
           fontWeight: 700,
-          letterSpacing: -1.5,
+          letterSpacing: -1,
         }}
       >
         AM

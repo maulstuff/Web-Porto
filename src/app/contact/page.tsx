@@ -1,18 +1,21 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
-
 import {
-  ArrowLeft,
   ArrowUpRight,
+  Check,
   CheckCircle2,
+  Copy,
   LoaderCircle,
   Mail,
 } from "lucide-react";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import MotionReveal from "@/components/MotionReveal";
+import { SOCIAL_LINKS } from "@/data/portfolio";
+import { CONTACT_EMAIL, PERSON_LOCATION } from "@/lib/site";
 
-const projectTypes = [
+const PROJECT_TYPES = [
   "UI/UX Design",
   "Website Design",
   "Mobile App Design",
@@ -26,6 +29,17 @@ type FormState = "idle" | "sending" | "success" | "error";
 export default function ContactPage() {
   const [state, setState] = useState<FormState>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopyEmail() {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Clipboard API unavailable; fallback is the mailto link right beside it.
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,14 +56,14 @@ export default function ContactPage() {
         headers: {
           "Content-Type": "application/json",
         },
-
         body: JSON.stringify(payload),
       });
       const result = await response.json();
-      if (!response.ok)
+      if (!response.ok) {
         throw new Error(
           result.error || "Your message could not be sent. Please try again.",
         );
+      }
       setState("success");
       form.reset();
     } catch (error) {
@@ -63,201 +77,219 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="contact-page">
-      {" "}
-      <header className="contact-header">
-        {" "}
-        <Link className="about-page-brand" href="/" aria-label="Amertha - Home">
-          {" "}
-          <Image
-            src="/images/mlstvff-logo-black.svg"
-            alt="Amertha"
-            width={120}
-            height={30}
-            priority
-            className="about-page-logo"
-          />{" "}
-        </Link>{" "}
-        <Link className="contact-back" href="/">
-          <ArrowLeft size={14} /> Back to home
-        </Link>{" "}
-      </header>{" "}
-      <section data-scroll-reveal className="contact-hero">
-        {" "}
-        <p className="contact-eyebrow">
-          <span /> GET IN TOUCH
-        </p>{" "}
-        <h1>
-          Have a project in mind? <span>Let’s make it happen.</span>
-        </h1>{" "}
-        <p className="contact-intro">
-          I’m open to discussing thoughtful digital products, UI/UX design
-          projects, and creative collaborations. Tell me a little about what
-          you’re working on.
-        </p>{" "}
-      </section>{" "}
+    <main>
+      <SiteHeader variant="light" />
+
+      <section className="page-hero">
+        <div className="container">
+          <span className="eyebrow">
+            <span className="eyebrow__dot" />
+            GET IN TOUCH
+          </span>
+          <h1>
+            Have a project in mind? <span>Let’s make it happen.</span>
+          </h1>
+          <p className="page-hero__lead">
+            I’m open to discussing thoughtful digital products, UI/UX design
+            projects, and creative collaborations. Share a little about what
+            you’re building and I’ll respond promptly.
+          </p>
+        </div>
+      </section>
+
       <section
-        data-scroll-reveal
-        className="contact-content"
+        className="section"
+        style={{ paddingTop: 0 }}
         aria-label="Contact information and message form"
       >
-        {" "}
-        <aside className="contact-details">
-          {" "}
-          <div className="contact-info-block">
-            {" "}
-            <p className="contact-label">EMAIL ME</p>{" "}
-            <a className="contact-email" href="mailto:mlstvff1@gmail.com">
-              mlstvff1@gmail.com <ArrowUpRight size={14} />
-            </a>{" "}
-          </div>{" "}
-          <div className="contact-info-block">
-            {" "}
-            <p className="contact-label">FOLLOW MY WORK</p>{" "}
-            <div className="contact-socials">
-              {" "}
-              <a
-                href="https://dribbble.com/mlstvff"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Dribbble <ArrowUpRight size={12} />
-              </a>{" "}
-              <a
-                href="https://instagram.com/mlstvff"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Instagram <ArrowUpRight size={12} />
-              </a>{" "}
-              <a
-                href="https://id.linkedin.com/in/maulstuff"
-                target="_blank"
-                rel="noreferrer"
-              >
-                LinkedIn <ArrowUpRight size={12} />
-              </a>{" "}
-            </div>{" "}
-          </div>{" "}
-          <div className="contact-availability">
-            <span className="availability-dot" />
-            <p>Open to discussing selected projects and opportunities.</p>
-          </div>{" "}
-        </aside>{" "}
-        <div className="contact-form-wrap">
-          {" "}
-          <div className="contact-form-heading">
-            {" "}
-            <p className="contact-label">START A CONVERSATION</p>{" "}
-            <h2>Send me a message</h2>{" "}
-            <p>Share a few details and I’ll get back to you by email.</p>{" "}
-          </div>{" "}
-          <form className="contact-form" onSubmit={handleSubmit}>
-            {" "}
-            <div className="contact-field-row">
-              {" "}
-              <label className="contact-field">
-                <span>Your name</span>
-                <input
-                  name="name"
-                  autoComplete="name"
-                  placeholder="e.g. Alex Morgan"
-                  minLength={2}
-                  maxLength={100}
-                  required
-                />
-              </label>{" "}
-              <label className="contact-field">
-                <span>Email address</span>
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  maxLength={254}
-                  required
-                />
-              </label>{" "}
-            </div>{" "}
-            <label className="contact-field">
-              <span>What can I help with?</span>
-              <select name="projectType" defaultValue="" required>
-                <option value="" disabled>
-                  Select a project type
-                </option>{" "}
-                {projectTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {" "}
-                    {type}
-                  </option>
-                ))}
-              </select>
-            </label>{" "}
-            <label className="contact-field">
-              <span>Project details</span>
-              <textarea
-                name="message"
-                placeholder="A little about your goals, timeline, or idea..."
-                rows={5}
-                minLength={10}
-                maxLength={5000}
-                required
-              />
-            </label>{" "}
-            <label className="contact-honeypot" aria-hidden="true">
-              Leave this field empty
-              <input name="companyWebsite" tabIndex={-1} autoComplete="off" />
-            </label>{" "}
-            <button
-              className="contact-submit"
-              type="submit"
-              disabled={state === "sending"}
-            >
-              {" "}
-              <span>
-                {" "}
-                {state === "sending" ? "Sending message..." : "Send message"}
-              </span>{" "}
-              <span className="contact-submit-icon">
-                {" "}
-                {state === "sending" ? (
-                  <LoaderCircle size={16} className="contact-spinner" />
-                ) : (
-                  <ArrowUpRight size={16} />
-                )}
-              </span>{" "}
-            </button>{" "}
-            {state === "success" && (
-              <p
-                className="contact-status contact-status-success"
-                role="status"
-              >
-                <CheckCircle2 size={16} /> Message sent successfully. Thanks for
-                reaching out !
-              </p>
-            )}
-            {state === "error" && (
-              <p className="contact-status contact-status-error" role="alert">
-                {" "}
-                {errorMessage}
-              </p>
-            )}
-            <p className="contact-privacy-note">
-              <Mail size={13} /> Your message will be sent directly to my email.
-              Your details are only used to respond to your inquiry.
-            </p>{" "}
-          </form>{" "}
-        </div>{" "}
-      </section>{" "}
-      <footer className="contact-page-footer">
-        <span>
-          © {new Date().getFullYear()}
-          AMERTHA. All rights reserved.
-        </span>
-        <Link href="/">
-          Back to home <ArrowUpRight size={12} />
-        </Link>
-      </footer>{" "}
+        <div className="container">
+          <div className="contact-grid">
+            <MotionReveal className="contact-sidebar">
+              <div className="contact-availability">
+                <span className="contact-availability__dot" aria-hidden="true" />
+                <div>
+                  <strong>Available for selected projects</strong>
+                  <p>
+                    Based in {PERSON_LOCATION} (GMT+7) — collaborating with
+                    teams locally and remotely worldwide.
+                  </p>
+                </div>
+              </div>
+
+              <div className="contact-card">
+                <p className="contact-card__label">DIRECT EMAIL</p>
+                <div className="contact-email-row">
+                  <a
+                    className="contact-email-link"
+                    href={`mailto:${CONTACT_EMAIL}`}
+                  >
+                    {CONTACT_EMAIL}
+                  </a>
+                  <button
+                    type="button"
+                    className="copy-btn"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                  >
+                    {copied ? <Check size={13} /> : <Copy size={13} />}
+                    <span>{copied ? "Copied" : "Copy"}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="contact-card">
+                <p className="contact-card__label">SOCIAL PROFILES</p>
+                <div className="contact-socials-list">
+                  {SOCIAL_LINKS.map((social) => (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="contact-social-item"
+                    >
+                      <span>
+                        {social.label}
+                        <small>{social.handle}</small>
+                      </span>
+                      <ArrowUpRight size={15} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </MotionReveal>
+
+            <MotionReveal delay={0.08}>
+              <div className="contact-form-panel">
+                <div className="contact-form-panel__head">
+                  <span className="eyebrow">
+                    <span className="eyebrow__dot" />
+                    START A CONVERSATION
+                  </span>
+                  <h2>Send me a message</h2>
+                  <p>
+                    Tell me about your goals, timeline, or product scope and
+                    I’ll get back to you by email.
+                  </p>
+                </div>
+
+                <form className="contact-form" onSubmit={handleSubmit}>
+                  <div className="contact-field-row">
+                    <label className="contact-field">
+                      <span>Your name</span>
+                      <input
+                        name="name"
+                        autoComplete="name"
+                        placeholder="e.g. Alex Morgan"
+                        minLength={2}
+                        maxLength={100}
+                        required
+                      />
+                    </label>
+
+                    <label className="contact-field">
+                      <span>Email address</span>
+                      <input
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        maxLength={254}
+                        required
+                      />
+                    </label>
+                  </div>
+
+                  <label className="contact-field">
+                    <span>What can I help with?</span>
+                    <select name="projectType" defaultValue="" required>
+                      <option value="" disabled>
+                        Select a project type
+                      </option>
+                      {PROJECT_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="contact-field">
+                    <span>Project details</span>
+                    <textarea
+                      name="message"
+                      placeholder="Share a bit about your product, goals, or timeline..."
+                      rows={5}
+                      minLength={10}
+                      maxLength={5000}
+                      required
+                    />
+                  </label>
+
+                  <label className="contact-honeypot" aria-hidden="true">
+                    Leave this field empty
+                    <input
+                      name="companyWebsite"
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </label>
+
+                  <button
+                    className="btn-pill btn-pill--accent contact-submit"
+                    type="submit"
+                    disabled={state === "sending"}
+                  >
+                    <span>
+                      {state === "sending"
+                        ? "Sending message..."
+                        : "Send message"}
+                    </span>
+                    <span className="btn-pill__icon" aria-hidden="true">
+                      {state === "sending" ? (
+                        <LoaderCircle size={16} className="contact-spinner" />
+                      ) : (
+                        <ArrowUpRight size={16} />
+                      )}
+                    </span>
+                  </button>
+
+                  {state === "success" && (
+                    <p
+                      className="contact-status contact-status--success"
+                      role="status"
+                    >
+                      <CheckCircle2 size={16} />
+                      <span>
+                        Message sent successfully. Thanks for reaching out!
+                      </span>
+                    </p>
+                  )}
+
+                  {state === "error" && (
+                    <p
+                      className="contact-status contact-status--error"
+                      role="alert"
+                    >
+                      {errorMessage}
+                    </p>
+                  )}
+
+                  <p className="contact-privacy-note">
+                    <Mail size={14} />
+                    <span>
+                      Your message goes directly to my inbox and is only used to
+                      respond to your inquiry.
+                    </span>
+                  </p>
+                </form>
+              </div>
+            </MotionReveal>
+          </div>
+        </div>
+      </section>
+
+      <SiteFooter showCta={false} />
     </main>
   );
 }
