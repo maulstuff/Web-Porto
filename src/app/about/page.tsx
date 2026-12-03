@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Download } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import MotionReveal from "@/components/MotionReveal";
 import {
   CERTIFICATIONS,
   EDUCATION,
@@ -23,314 +22,180 @@ import {
 
 export const metadata: Metadata = {
   title: `About — ${PERSON_NAME}`,
-  description: `Learn about ${PERSON_NAME} (${SITE_NAME}), a ${PERSON_ROLE} from ${PERSON_LOCATION} with 3+ years of experience crafting clear, user-centered digital products.`,
+  description: `Learn about ${PERSON_NAME} (${SITE_NAME}), a ${PERSON_ROLE} based in ${PERSON_LOCATION}.`,
   alternates: absoluteUrl("/about")
     ? { canonical: absoluteUrl("/about") }
     : undefined,
-  openGraph: {
-    type: "profile",
-    title: `About ${PERSON_NAME} | ${SITE_NAME}`,
-    description: `Background, approach, experience, and credentials of ${PERSON_NAME}, ${PERSON_ROLE}.`,
-    url: absoluteUrl("/about"),
-  },
 };
-
-const PRINCIPLES = [
-  {
-    number: "01",
-    title: "Understand before designing",
-    text: "Good design starts with listening. I examine user needs, real workflows, and friction points before deciding how an interface should look or behave.",
-  },
-  {
-    number: "02",
-    title: "Make complexity feel simple",
-    text: "From trading education platforms to offshore maritime dashboards, I use hierarchy, pacing, and clear micro-copy so people move with confidence.",
-  },
-  {
-    number: "03",
-    title: "Connect craft with engineering",
-    text: "With a background in Informatics Engineering, I build structured Figma systems, edge states, and practical specs that translate cleanly to production.",
-  },
-];
 
 export default function AboutPage() {
   return (
     <main>
-      <SiteHeader variant="light" />
+      <SiteHeader />
 
-      <section className="page-hero">
-        <div className="container">
-          <div className="about-hero-grid">
-            <div>
-              <span className="eyebrow">
-                <span className="eyebrow__dot" />
-                ABOUT ME
-              </span>
-              <h1>
-                Designing digital experiences that feel{" "}
-                <span>clear, useful,</span> and human.
-              </h1>
-              <p className="page-hero__lead">
-                I’m {PERSON_NAME}, a {PERSON_ROLE} based in {PERSON_LOCATION}. I
-                combine creative visual direction with a deep understanding of
-                user behavior to design intuitive websites, mobile apps, and
-                SaaS dashboards.
+      <div className="m-main-curtain">
+        <div className="marble-container m-inner-page">
+          <header className="m-inner-hero">
+            <p className="m-eyebrow">( · About Me · )</p>
+            <h1>
+              A human behind <span className="m-hero__italic">every</span>{" "}
+              pixel.
+            </h1>
+            <p>
+              I’m {PERSON_NAME}, a {PERSON_ROLE} based in {PERSON_LOCATION} with
+              3+ years of experience designing clear, user-centered websites,
+              mobile applications, and SaaS dashboards.
+            </p>
+          </header>
+
+          <section className="m-about-grid">
+            <div className="m-about-photo">
+              <Image
+                src={imageUrl("photo-1500648767791-00dcc994a43e", 1100)}
+                alt={`Portrait representing ${PERSON_NAME}`}
+                fill
+                priority
+                sizes="(max-width: 809px) 100vw, 36vw"
+              />
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: "clamp(26px, 2.6vw, 36px)",
+                  fontWeight: 400,
+                  lineHeight: 1.2,
+                  letterSpacing: "-0.02em",
+                  textTransform: "uppercase",
+                }}
+              >
+                Blending user behavior, visual clarity, and practical
+                engineering craft.
+              </h2>
+
+              <p style={{ margin: 0, color: "var(--ink-secondary)", lineHeight: 1.68 }}>
+                Across fintech trading education at Astronacci International,
+                agency work at Madhouse, maritime telemetry at Circlegeo, and
+                remote mobile products for Zat App in Riyadh, my focus has
+                remained consistent: simplify complex workflows so people can
+                move with confidence.
               </p>
 
-              <div className="home-about__actions" style={{ marginTop: 28 }}>
-                <Link href="/contact" className="btn-pill btn-pill--dark">
-                  <span>Let’s Discuss</span>
-                  <span className="btn-pill__icon">
-                    <ArrowUpRight size={15} />
-                  </span>
+              <p style={{ margin: 0, color: "var(--ink-secondary)", lineHeight: 1.68 }}>
+                With a Bachelor’s degree in Informatics Engineering (GPA 3.51),
+                I collaborate seamlessly with engineers — delivering scalable
+                Figma design systems, interactive prototypes, and clear handoff
+                specifications.
+              </p>
+
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
+                <Link href="/contact" className="m-btn">
+                  <span>Get in Touch</span>
+                  <ArrowUpRight size={14} />
                 </Link>
-                <a className="btn-pill btn-pill--outline" href={CV_PATH} download>
-                  <Download size={15} />
-                  <span>Download CV</span>
+                <a href={CV_PATH} download className="m-btn m-btn--outline">
+                  <span>Download CV (PDF)</span>
+                  <ArrowUpRight size={14} />
                 </a>
               </div>
             </div>
+          </section>
 
-            <figure className="about-profile-card" style={{ margin: 0 }}>
-              <div className="about-profile-card__media">
-                <Image
-                  src={imageUrl("photo-1500648767791-00dcc994a43e", 1100)}
-                  alt={`Portrait representing ${PERSON_NAME}`}
-                  fill
-                  priority
-                  sizes="(max-width: 860px) 100vw, 34vw"
-                />
-              </div>
-              <figcaption className="about-profile-card__caption">
-                <div>
-                  <strong>{PERSON_NAME}</strong>
-                  <span>{PERSON_ROLE}</span>
-                </div>
-                <span className="experience-badge experience-badge--current">
-                  Indonesia
-                </span>
-              </figcaption>
-            </figure>
-          </div>
-
-          <div className="about-facts">
-            <div>
-              <span>Based In</span>
-              <strong>{PERSON_LOCATION}</strong>
-            </div>
-            <div>
-              <span>Experience</span>
-              <strong>3+ Years in UI/UX</strong>
-            </div>
-            <div>
-              <span>Core Focus</span>
-              <strong>Web, Mobile & SaaS</strong>
-            </div>
-            <div>
-              <span>Education</span>
-              <strong>B.Sc. Informatics (3.51)</strong>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* APPROACH */}
-      <section className="section section--bordered">
-        <div className="container">
-          <MotionReveal>
-            <div className="detail-story-row" style={{ paddingTop: 0, borderBottom: 0 }}>
-              <div>
-                <span className="eyebrow">
-                  <span className="eyebrow__dot" />
-                  01 / MY APPROACH
-                </span>
-              </div>
-              <div>
-                <h2>
-                  Good design is more than how a product looks — it’s how
-                  naturally people can accomplish what they came to do.
-                </h2>
-                <p>
-                  My process blends curiosity, structure, and visual discipline.
-                  Whether partnering with founders on an early mobile concept or
-                  refining established web platforms, I focus on removing
-                  friction from the first impression down to the smallest
-                  component state.
-                </p>
-              </div>
-            </div>
-          </MotionReveal>
-        </div>
-      </section>
-
-      {/* PRINCIPLES */}
-      <section className="section section--bordered section--subtle">
-        <div className="container">
-          <MotionReveal>
-            <div className="section-header">
-              <div className="section-header__copy">
-                <span className="eyebrow">
-                  <span className="eyebrow__dot" />
-                  02 / WHAT GUIDES MY WORK
-                </span>
-                <h2>
-                  Three principles behind <span>every interface.</span>
-                </h2>
-              </div>
-            </div>
-          </MotionReveal>
-
-          <div className="principles-grid">
-            {PRINCIPLES.map((item, index) => (
-              <MotionReveal key={item.number} delay={index * 0.06}>
-                <article className="principle-card" style={{ height: "100%" }}>
-                  <span className="principle-card__num">{item.number}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </article>
-              </MotionReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* EXPERIENCE */}
-      <section className="section section--bordered">
-        <div className="container">
-          <MotionReveal>
-            <div className="section-header">
-              <div className="section-header__copy">
-                <span className="eyebrow">
-                  <span className="eyebrow__dot" />
-                  03 / EXPERIENCE
-                </span>
-                <h2>
-                  Where I’ve <span>contributed.</span>
-                </h2>
-              </div>
-              <a className="inline-link" href={CV_PATH} download>
-                <span>Download full CV (PDF)</span>
-                <Download size={15} />
-              </a>
-            </div>
-          </MotionReveal>
-
-          <div className="experience-list">
-            {EXPERIENCES.map((item, index) => (
-              <MotionReveal key={`${item.company}-${item.period}`} delay={index * 0.04}>
+          <section style={{ marginBottom: 84 }}>
+            <p className="m-eyebrow" style={{ marginBottom: 16 }}>
+              ( · Career Timeline · )
+            </p>
+            <div className="m-exp-list">
+              {EXPERIENCES.map((item) => (
                 <article
-                  className={`experience-card${item.current ? " experience-card--current" : ""}`}
+                  key={`${item.company}-${item.period}`}
+                  className="m-exp-row"
+                  style={{ padding: "26px 0" }}
                 >
-                  <div className="experience-card__aside">
-                    <span className="experience-card__period">{item.period}</span>
-                    <span className="experience-card__location">
-                      {item.location}
-                    </span>
-                    <div className="experience-card__badges">
-                      {item.current && (
-                        <span className="experience-badge experience-badge--current">
-                          Current Role
-                        </span>
-                      )}
-                      <span className="experience-badge">{item.type}</span>
-                    </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "baseline",
+                      flexWrap: "wrap",
+                      gap: 12,
+                    }}
+                  >
+                    <span className="m-exp-company">{item.company}</span>
+                    <span className="m-exp-period">{item.period}</span>
                   </div>
-                  <div className="experience-card__main">
-                    <h3>{item.company}</h3>
-                    <p className="experience-card__role">{item.role}</p>
-                    <ul className="experience-card__points">
-                      {item.points.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                  </div>
+                  <p
+                    style={{
+                      margin: "6px 0 14px",
+                      fontSize: 15,
+                      color: "var(--ink-muted)",
+                    }}
+                  >
+                    {item.role} · {item.location} · {item.type}
+                  </p>
+                  <ul className="m-exp-points">
+                    {item.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
                 </article>
-              </MotionReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* EDUCATION & CERTIFICATIONS */}
-      <section className="section section--bordered section--subtle">
-        <div className="container">
-          <MotionReveal>
-            <div className="section-header">
-              <div className="section-header__copy">
-                <span className="eyebrow">
-                  <span className="eyebrow__dot" />
-                  04 / CREDENTIALS
-                </span>
-                <h2>
-                  Education & <span>certifications.</span>
-                </h2>
-              </div>
+              ))}
             </div>
-          </MotionReveal>
+          </section>
 
-          <MotionReveal>
-            <div className="credentials-grid">
-              <div className="credential-box">
+          <section style={{ marginBottom: 72 }}>
+            <p className="m-eyebrow">( · Education &amp; Certifications · )</p>
+            <div className="m-credentials-grid">
+              <div className="m-surface-card">
                 <h3>Education</h3>
-                <div className="credential-list">
-                  {EDUCATION.map((edu) => (
-                    <div key={edu.school} className="credential-item">
-                      <div>
-                        <strong>{edu.school}</strong>
-                        <p>
-                          {edu.degree}
-                          {edu.note ? ` · ${edu.note}` : ""}
-                        </p>
-                      </div>
-                      <span>{edu.period}</span>
+                {EDUCATION.map((edu) => (
+                  <div key={edu.school} className="m-cred-item">
+                    <div>
+                      <strong>{edu.school}</strong>
+                      <p>
+                        {edu.degree}
+                        {edu.note ? ` · ${edu.note}` : ""}
+                      </p>
                     </div>
-                  ))}
-                </div>
+                    <span>{edu.period}</span>
+                  </div>
+                ))}
               </div>
 
-              <div className="credential-box">
+              <div className="m-surface-card">
                 <h3>Certifications</h3>
-                <div className="credential-list">
-                  {CERTIFICATIONS.map((cert) => (
-                    <div key={cert.title} className="credential-item">
-                      <div>
-                        <strong>{cert.title}</strong>
-                        <p>{cert.issuer}</p>
-                      </div>
-                      <span>{cert.date}</span>
+                {CERTIFICATIONS.map((cert) => (
+                  <div key={cert.title} className="m-cred-item">
+                    <div>
+                      <strong>{cert.title}</strong>
+                      <p>{cert.issuer}</p>
                     </div>
-                  ))}
-                </div>
+                    <span>{cert.date}</span>
+                  </div>
+                ))}
               </div>
             </div>
-          </MotionReveal>
-        </div>
-      </section>
+          </section>
 
-      {/* TOOLS & SKILLS */}
-      <section className="section section--bordered">
-        <div className="container">
-          <MotionReveal>
-            <div className="detail-story-row" style={{ paddingBlock: 0, borderBottom: 0 }}>
-              <div>
-                <span className="eyebrow">
-                  <span className="eyebrow__dot" />
-                  05 / TOOLKIT & SKILLS
-                </span>
-              </div>
-              <div>
-                <div className="tools-cloud">
-                  {TOOLS_AND_SKILLS.map((tool) => (
-                    <span key={tool} className="tool-chip">
-                      {tool}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </MotionReveal>
+          <section>
+            <p className="m-eyebrow" style={{ marginBottom: 16 }}>
+              ( · Skills &amp; Tools · )
+            </p>
+            <p
+              style={{
+                margin: 0,
+                fontSize: "clamp(20px, 2vw, 28px)",
+                fontWeight: 300,
+                lineHeight: 1.55,
+                color: "var(--ink)",
+              }}
+            >
+              {TOOLS_AND_SKILLS.join("  ·  ")}
+            </p>
+          </section>
         </div>
-      </section>
+      </div>
 
       <SiteFooter showCta />
     </main>

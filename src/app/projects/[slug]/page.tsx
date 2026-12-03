@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import SiteHeader from "@/components/SiteHeader";
-import SiteFooter from "@/components/SiteFooter";
-import ProjectGallery from "@/components/ProjectGallery";
-import MotionReveal from "@/components/MotionReveal";
+import { ArrowRight, X } from "lucide-react";
 import {
   PROJECTS,
   getAdjacentProjects,
@@ -30,7 +26,7 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${project.title} — UI/UX Case Study`;
+  const title = `${project.title} — Case Study`;
   const description = project.intro;
   const canonical = absoluteUrl(`/projects/${slug}`);
   const shareImage = absoluteUrl("/opengraph-image") ?? "/opengraph-image";
@@ -41,7 +37,7 @@ export async function generateMetadata({
     alternates: canonical ? { canonical } : undefined,
     openGraph: {
       type: "article",
-      title: `${title} | ${SITE_NAME}`,
+      title: `${title} — ${SITE_NAME}`,
       description,
       url: canonical,
       images: [
@@ -55,7 +51,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | ${SITE_NAME}`,
+      title: `${title} — ${SITE_NAME}`,
       description,
       images: [shareImage],
     },
@@ -76,174 +72,143 @@ export default async function ProjectDetailPage({
 
   if (!project) {
     return (
-      <main>
-        <SiteHeader variant="light" />
-        <section className="project-not-found">
-          <span className="eyebrow">
-            <span className="eyebrow__dot" />
-            404 · PROJECT NOT FOUND
-          </span>
-          <h1>We couldn’t find that project.</h1>
-          <Link href="/projects" className="btn-pill btn-pill--dark">
-            <span>Browse All Projects</span>
-            <span className="btn-pill__icon">
-              <ArrowRight size={15} />
-            </span>
+      <main className="m-detail-page">
+        <div className="m-detail-fixed-controls">
+          <Link
+            href="/#portfolio"
+            className="m-square-btn"
+            aria-label="Back to portfolio"
+          >
+            <X size={18} />
           </Link>
-        </section>
-        <SiteFooter showCta={false} />
+        </div>
+        <div className="m-detail-header">
+          <p className="m-eyebrow">( 404 )</p>
+          <h1>Project not found</h1>
+          <Link href="/#portfolio" className="m-btn">
+            Back to Portfolio
+          </Link>
+        </div>
       </main>
     );
   }
 
-  const { prev, next } = getAdjacentProjects(project.slug);
+  const { next } = getAdjacentProjects(project.slug);
 
   return (
-    <main>
-      <SiteHeader variant="light" />
-
-      <section className="page-hero">
-        <div className="container">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link href="/projects">
-              <ArrowLeft size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
-              All projects
-            </Link>
-            <span>/</span>
-            <span>{project.number}</span>
-          </nav>
-
-          <h1>{project.title}</h1>
-          <p className="page-hero__lead">{project.intro}</p>
-
-          <div className="detail-meta-bar">
-            <div>
-              <span>Year</span>
-              <strong>{project.year}</strong>
-            </div>
-            <div>
-              <span>Role</span>
-              <strong>{project.role}</strong>
-            </div>
-            <div>
-              <span>Timeline</span>
-              <strong>{project.timeline}</strong>
-            </div>
-            <div>
-              <span>Discipline</span>
-              <strong>{project.category}</strong>
-            </div>
-          </div>
-
-          <div className="detail-deliverables" aria-label="Deliverables">
-            {project.deliverables.map((item) => (
-              <span key={item}>{item}</span>
-            ))}
-          </div>
-
-          <div className="detail-cover">
-            <Image
-              src={imageUrl(project.image, 1800, 90)}
-              alt={project.alt}
-              fill
-              priority
-              sizes="100vw"
-            />
-          </div>
-        </div>
-      </section>
-
-      <div className="container">
-        <MotionReveal>
-          <section className="detail-story-row">
-            <span className="eyebrow">
-              <span className="eyebrow__dot" />
-              01 / THE CHALLENGE
-            </span>
-            <div>
-              <h2>{project.challenge}</h2>
-            </div>
-          </section>
-        </MotionReveal>
-
-        <MotionReveal>
-          <section className="detail-story-row">
-            <span className="eyebrow">
-              <span className="eyebrow__dot" />
-              02 / THE APPROACH
-            </span>
-            <div>
-              <h2>Structured for clarity and intent.</h2>
-              <p>{project.approach}</p>
-            </div>
-          </section>
-        </MotionReveal>
-
-        <MotionReveal>
-          <section className="detail-story-row">
-            <span className="eyebrow">
-              <span className="eyebrow__dot" />
-              03 / DESIGN HIGHLIGHTS
-            </span>
-            <div className="detail-highlights-grid">
-              {project.highlights.map((item) => (
-                <article key={item.label} className="detail-highlight-card">
-                  <strong>{item.label}</strong>
-                  <p>{item.detail}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-        </MotionReveal>
-
-        <MotionReveal>
-          <section className="detail-story-row">
-            <span className="eyebrow">
-              <span className="eyebrow__dot" />
-              04 / KEY OUTCOMES
-            </span>
-            <div className="detail-outcome-list">
-              {project.outcomes.map((outcome) => (
-                <div key={outcome} className="detail-outcome-item">
-                  <span className="detail-outcome-item__icon" aria-hidden="true">
-                    <Check size={14} strokeWidth={2.5} />
-                  </span>
-                  <strong>{outcome}</strong>
-                </div>
-              ))}
-            </div>
-          </section>
-        </MotionReveal>
-
-        <ProjectGallery projectTitle={project.title} images={project.gallery} />
-
-        <nav className="project-pager" aria-label="Adjacent case studies">
-          <Link href={`/projects/${prev.slug}`} className="project-pager__card">
-            <span className="project-pager__label">
-              <ArrowLeft size={13} /> Previous Project
-            </span>
-            <strong>{prev.title}</strong>
-            <small>
-              {prev.number} · {prev.category}
-            </small>
-          </Link>
-
-          <Link
-            href={`/projects/${next.slug}`}
-            className="project-pager__card project-pager__card--next"
-          >
-            <span className="project-pager__label">
-              Next Project <ArrowRight size={13} />
-            </span>
-            <strong>{next.title}</strong>
-            <small>
-              {next.number} · {next.category}
-            </small>
-          </Link>
-        </nav>
+    <main className="m-detail-page">
+      {/* Exact Marble Fixed Top-Right Next & Close Square Controls */}
+      <div className="m-detail-fixed-controls">
+        <Link
+          href={`/projects/${next.slug}`}
+          className="m-square-btn"
+          aria-label={`Next project: ${next.title}`}
+          title={`Next: ${next.title}`}
+        >
+          <ArrowRight size={17} />
+        </Link>
+        <Link
+          href="/#portfolio"
+          className="m-square-btn"
+          aria-label="Close and return to portfolio"
+          title="Close"
+        >
+          <X size={17} />
+        </Link>
       </div>
 
-      <SiteFooter showCta />
+      <header className="m-detail-header">
+        <p className="m-eyebrow">( {project.number} · {project.category} )</p>
+        <h1>{project.title}</h1>
+        <p>{project.intro}</p>
+
+        <div className="m-detail-meta">
+          <span>
+            Year<strong>{project.year}</strong>
+          </span>
+          <span>
+            Role<strong>{project.role}</strong>
+          </span>
+          <span>
+            Timeline<strong>{project.timeline}</strong>
+          </span>
+        </div>
+      </header>
+
+      <div className="m-detail-media-stack">
+        <div className="m-detail-hero-img">
+          <Image
+            src={imageUrl(project.image, 1800, 90)}
+            alt={project.alt}
+            fill
+            priority
+            sizes="(max-width: 809px) 100vw, 1250px"
+          />
+        </div>
+
+        <section className="m-detail-story">
+          <p className="m-eyebrow">( Challenge )</p>
+          <div>
+            <h2>{project.challenge}</h2>
+          </div>
+        </section>
+
+        <section className="m-detail-story">
+          <p className="m-eyebrow">( Approach )</p>
+          <div>
+            <h2>Thoughtful structure &amp; visual clarity.</h2>
+            <p>{project.approach}</p>
+          </div>
+        </section>
+
+        <section className="m-detail-story">
+          <p className="m-eyebrow">( Outcomes )</p>
+          <ul className="m-detail-outcomes">
+            {project.outcomes.map((outcome) => (
+              <li key={outcome}>{outcome}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="m-detail-gallery-list" aria-label={`${project.title} visual gallery`}>
+          {project.gallery.map((plate, index) => (
+            <figure key={`${plate.id}-${index}`} className="m-detail-plate">
+              <div className="m-detail-plate__frame">
+                <Image
+                  src={imageUrl(plate.id, 1600, 88)}
+                  alt={`${project.title} — ${plate.title}`}
+                  fill
+                  sizes="(max-width: 809px) 100vw, 1250px"
+                />
+              </div>
+              <figcaption>
+                <span>{plate.title} — {plate.description}</span>
+                <span>0{index + 1} / 0{project.gallery.length}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </section>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 16,
+            paddingTop: 32,
+            borderTop: "1px solid var(--divider)",
+          }}
+        >
+          <Link href="/#portfolio" className="m-btn m-btn--outline">
+            Back to Portfolio
+          </Link>
+          <Link href={`/projects/${next.slug}`} className="m-btn">
+            <span>Next: {next.title}</span>
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+      </div>
     </main>
   );
 }

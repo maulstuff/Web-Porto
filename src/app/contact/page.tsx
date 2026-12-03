@@ -2,17 +2,14 @@
 
 import { FormEvent, useState } from "react";
 import {
-  ArrowUpRight,
   Check,
   CheckCircle2,
   Copy,
   LoaderCircle,
-  Mail,
 } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import MotionReveal from "@/components/MotionReveal";
-import { SOCIAL_LINKS } from "@/data/portfolio";
+import { SocialIcons } from "@/components/SocialIcons";
 import { CONTACT_EMAIL, PERSON_LOCATION } from "@/lib/site";
 
 const PROJECT_TYPES = [
@@ -32,12 +29,35 @@ export default function ContactPage() {
   const [copied, setCopied] = useState(false);
 
   async function handleCopyEmail() {
+    let didCopy = false;
     try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(CONTACT_EMAIL);
+        didCopy = true;
+      }
+    } catch {
+      didCopy = false;
+    }
+
+    if (!didCopy) {
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = CONTACT_EMAIL;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        didCopy = true;
+      } catch {
+        // Fallback is direct mailto link.
+      }
+    }
+
+    if (didCopy) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      // Clipboard API unavailable; fallback is the mailto link right beside it.
     }
   }
 
@@ -78,216 +98,155 @@ export default function ContactPage() {
 
   return (
     <main>
-      <SiteHeader variant="light" />
+      <SiteHeader />
 
-      <section className="page-hero">
-        <div className="container">
-          <span className="eyebrow">
-            <span className="eyebrow__dot" />
-            GET IN TOUCH
-          </span>
-          <h1>
-            Have a project in mind? <span>Let’s make it happen.</span>
-          </h1>
-          <p className="page-hero__lead">
-            I’m open to discussing thoughtful digital products, UI/UX design
-            projects, and creative collaborations. Share a little about what
-            you’re building and I’ll respond promptly.
-          </p>
-        </div>
-      </section>
+      <div className="m-main-curtain">
+        <div className="marble-container m-inner-page">
+          <header className="m-inner-hero">
+            <p className="m-eyebrow">( · Contact · )</p>
+            <h1>
+              Let’s build something{" "}
+              <span className="m-hero__italic">timeless</span> together.
+            </h1>
+            <p>
+              Tell me about your product, timeline, or design challenge. I’m
+              open to selected freelance projects and collaborations.
+            </p>
+          </header>
 
-      <section
-        className="section"
-        style={{ paddingTop: 0 }}
-        aria-label="Contact information and message form"
-      >
-        <div className="container">
-          <div className="contact-grid">
-            <MotionReveal className="contact-sidebar">
-              <div className="contact-availability">
-                <span className="contact-availability__dot" aria-hidden="true" />
-                <div>
-                  <strong>Available for selected projects</strong>
-                  <p>
-                    Based in {PERSON_LOCATION} (GMT+7) — collaborating with
-                    teams locally and remotely worldwide.
-                  </p>
-                </div>
+          <div className="m-contact-grid">
+            <aside style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+              <div className="m-surface-card">
+                <p className="m-eyebrow" style={{ marginBottom: 14 }}>
+                  ( Direct Email )
+                </p>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  style={{
+                    display: "block",
+                    fontSize: 22,
+                    fontWeight: 400,
+                    marginBottom: 18,
+                  }}
+                >
+                  {CONTACT_EMAIL}
+                </a>
+                <button
+                  type="button"
+                  className="m-btn m-btn--outline"
+                  onClick={handleCopyEmail}
+                >
+                  {copied ? <Check size={14} /> : <Copy size={14} />}
+                  <span>{copied ? "Copied" : "Copy Email"}</span>
+                </button>
               </div>
 
-              <div className="contact-card">
-                <p className="contact-card__label">DIRECT EMAIL</p>
-                <div className="contact-email-row">
-                  <a
-                    className="contact-email-link"
-                    href={`mailto:${CONTACT_EMAIL}`}
-                  >
-                    {CONTACT_EMAIL}
-                  </a>
-                  <button
-                    type="button"
-                    className="copy-btn"
-                    onClick={handleCopyEmail}
-                    aria-label="Copy email address"
-                  >
-                    {copied ? <Check size={13} /> : <Copy size={13} />}
-                    <span>{copied ? "Copied" : "Copy"}</span>
-                  </button>
-                </div>
+              <div className="m-surface-card">
+                <p className="m-eyebrow" style={{ marginBottom: 12 }}>
+                  ( Based In )
+                </p>
+                <p style={{ margin: "0 0 22px", color: "var(--ink-secondary)" }}>
+                  {PERSON_LOCATION} · Collaborating with teams locally and
+                  remotely worldwide.
+                </p>
+                <SocialIcons />
               </div>
+            </aside>
 
-              <div className="contact-card">
-                <p className="contact-card__label">SOCIAL PROFILES</p>
-                <div className="contact-socials-list">
-                  {SOCIAL_LINKS.map((social) => (
-                    <a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="contact-social-item"
-                    >
-                      <span>
-                        {social.label}
-                        <small>{social.handle}</small>
-                      </span>
-                      <ArrowUpRight size={15} />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </MotionReveal>
-
-            <MotionReveal delay={0.08}>
-              <div className="contact-form-panel">
-                <div className="contact-form-panel__head">
-                  <span className="eyebrow">
-                    <span className="eyebrow__dot" />
-                    START A CONVERSATION
-                  </span>
-                  <h2>Send me a message</h2>
-                  <p>
-                    Tell me about your goals, timeline, or product scope and
-                    I’ll get back to you by email.
-                  </p>
-                </div>
-
-                <form className="contact-form" onSubmit={handleSubmit}>
-                  <div className="contact-field-row">
-                    <label className="contact-field">
-                      <span>Your name</span>
-                      <input
-                        name="name"
-                        autoComplete="name"
-                        placeholder="e.g. Alex Morgan"
-                        minLength={2}
-                        maxLength={100}
-                        required
-                      />
-                    </label>
-
-                    <label className="contact-field">
-                      <span>Email address</span>
-                      <input
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        placeholder="you@example.com"
-                        maxLength={254}
-                        required
-                      />
-                    </label>
-                  </div>
-
-                  <label className="contact-field">
-                    <span>What can I help with?</span>
-                    <select name="projectType" defaultValue="" required>
-                      <option value="" disabled>
-                        Select a project type
-                      </option>
-                      {PROJECT_TYPES.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="contact-field">
-                    <span>Project details</span>
-                    <textarea
-                      name="message"
-                      placeholder="Share a bit about your product, goals, or timeline..."
-                      rows={5}
-                      minLength={10}
-                      maxLength={5000}
+            <div className="m-surface-card">
+              <form className="m-form" onSubmit={handleSubmit}>
+                <div className="m-form__row">
+                  <label className="m-field">
+                    <span>Your Name</span>
+                    <input
+                      name="name"
+                      autoComplete="name"
+                      placeholder="Alex Morgan"
+                      minLength={2}
+                      maxLength={100}
                       required
                     />
                   </label>
 
-                  <label className="contact-honeypot" aria-hidden="true">
-                    Leave this field empty
+                  <label className="m-field">
+                    <span>Email Address</span>
                     <input
-                      name="companyWebsite"
-                      tabIndex={-1}
-                      autoComplete="off"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      maxLength={254}
+                      required
                     />
                   </label>
+                </div>
 
-                  <button
-                    className="btn-pill btn-pill--accent contact-submit"
-                    type="submit"
-                    disabled={state === "sending"}
-                  >
-                    <span>
-                      {state === "sending"
-                        ? "Sending message..."
-                        : "Send message"}
-                    </span>
-                    <span className="btn-pill__icon" aria-hidden="true">
-                      {state === "sending" ? (
-                        <LoaderCircle size={16} className="contact-spinner" />
-                      ) : (
-                        <ArrowUpRight size={16} />
-                      )}
-                    </span>
-                  </button>
+                <label className="m-field">
+                  <span>Project Type</span>
+                  <select name="projectType" defaultValue="" required>
+                    <option value="" disabled>
+                      Select a service
+                    </option>
+                    {PROJECT_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-                  {state === "success" && (
-                    <p
-                      className="contact-status contact-status--success"
-                      role="status"
-                    >
-                      <CheckCircle2 size={16} />
-                      <span>
-                        Message sent successfully. Thanks for reaching out!
-                      </span>
-                    </p>
+                <label className="m-field">
+                  <span>Project Details</span>
+                  <textarea
+                    name="message"
+                    placeholder="Tell me a little about your goals, timeline, or idea..."
+                    rows={5}
+                    minLength={10}
+                    maxLength={5000}
+                    required
+                  />
+                </label>
+
+                <label className="contact-honeypot" aria-hidden="true">
+                  Leave this field empty
+                  <input
+                    name="companyWebsite"
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  className="m-btn m-btn--lg"
+                  disabled={state === "sending"}
+                  style={{ width: "100%" }}
+                >
+                  {state === "sending" && (
+                    <LoaderCircle size={16} className="contact-spinner" />
                   )}
+                  <span>
+                    {state === "sending" ? "Sending..." : "Send Message"}
+                  </span>
+                </button>
 
-                  {state === "error" && (
-                    <p
-                      className="contact-status contact-status--error"
-                      role="alert"
-                    >
-                      {errorMessage}
-                    </p>
-                  )}
-
-                  <p className="contact-privacy-note">
-                    <Mail size={14} />
-                    <span>
-                      Your message goes directly to my inbox and is only used to
-                      respond to your inquiry.
-                    </span>
+                {state === "success" && (
+                  <p className="m-status m-status--success" role="status">
+                    <CheckCircle2 size={16} />
+                    <span>Message sent successfully. Thanks for reaching out!</span>
                   </p>
-                </form>
-              </div>
-            </MotionReveal>
+                )}
+
+                {state === "error" && (
+                  <p className="m-status m-status--error" role="alert">
+                    {errorMessage}
+                  </p>
+                )}
+              </form>
+            </div>
           </div>
         </div>
-      </section>
+      </div>
 
       <SiteFooter showCta={false} />
     </main>

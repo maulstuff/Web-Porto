@@ -4,140 +4,187 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
+import { useTheme } from "@/components/ThemeProvider";
 import { SITE_NAME } from "@/lib/site";
 
-interface SiteHeaderProps {
-  variant?: "dark" | "light";
-}
-
-const NAV_ITEMS = [
-  { label: "Projects", href: "/projects", match: (p: string) => p.startsWith("/projects") || p.startsWith("/case-study") },
-  { label: "About", href: "/about", match: (p: string) => p === "/about" },
-  { label: "Experience", href: "/#experience", match: () => false },
-  { label: "Contact", href: "/contact", match: (p: string) => p === "/contact" },
+const HOME_SECTIONS = [
+  { id: "home", label: "Home", href: "/#home" },
+  { id: "about", label: "About", href: "/#about" },
+  { id: "portfolio", label: "Portfolio", href: "/#portfolio" },
+  { id: "services", label: "Services", href: "/#services" },
+  { id: "experience", label: "Experience", href: "/#experience" },
 ];
 
-export default function SiteHeader({ variant = "light" }: SiteHeaderProps) {
+export default function SiteHeader() {
   const pathname = usePathname() || "/";
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
+  const [activeId, setActiveId] = useState("home");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 90);
+
+      if (pathname !== "/") return;
+      if (window.scrollY < 120) {
+        setActiveId("home");
+        return;
+      }
+      const triggerLine = window.innerHeight * 0.38;
+      let current = "home";
+      for (const section of HOME_SECTIONS) {
+        const el = document.getElementById(section.id);
+        if (el && el.getBoundingClientRect().top <= triggerLine) {
+          current = section.id;
+        }
+      }
+      setActiveId(current);
+    };
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
-
   const logoSrc =
-    variant === "dark"
+    theme === "dark"
       ? "/images/mlstvff-logo-white.svg"
       : "/images/mlstvff-logo-black.svg";
 
+  function isLinkActive(id: string) {
+    if (pathname === "/") return activeId === id;
+    if (id === "about") return pathname === "/about";
+    if (id === "portfolio")
+      return pathname.startsWith("/projects") || pathname === "/case-study";
+    return false;
+  }
+
   return (
-    <header
-      className={`site-header site-header--${variant}${scrolled ? " is-scrolled" : ""}${menuOpen ? " is-menu-open" : ""}`}
-    >
-      <div className="site-header__inner">
+    <header className="m-nav-shell">
+      <div className={`m-nav${scrolled ? " is-scrolled" : ""}`}>
         <Link
           href="/"
-          className="site-header__brand"
+          className="m-nav__brand"
           aria-label={`${SITE_NAME} — Home`}
         >
           <Image
             src={logoSrc}
             alt={SITE_NAME}
-            width={116}
-            height={28}
+            width={112}
+            height={27}
             priority
-            className="site-header__logo"
+            className="m-nav__logo"
           />
         </Link>
 
-        <nav className="site-header__nav" aria-label="Primary navigation">
-          {NAV_ITEMS.map((item) => {
-            const active = item.match(pathname);
+        <nav className="m-nav__links" aria-label="Primary navigation">
+          {HOME_SECTIONS.map((item) => {
+            const active = isLinkActive(item.id);
             return (
               <Link
-                key={item.label}
+                key={item.id}
                 href={item.href}
-                className={`site-header__link${active ? " is-active" : ""}`}
+                className={`m-nav__link${active ? " is-active" : ""}`}
                 aria-current={active ? "page" : undefined}
               >
-                {item.label}
+                {active ? `( ${item.label} )` : item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="site-header__actions">
-          <Link href="/contact" className="site-header__cta">
-            <span>Let’s Discuss</span>
-            <span className="site-header__cta-icon" aria-hidden="true">
-              <ArrowUpRight size={14} />
-            </span>
+        <div className="m-nav__right">
+          <button
+            type="button"
+            className="m-theme-btn"
+            onClick={toggleTheme}
+            aria-label={
+              theme === "light" ? "Switch to dark mode" : "Switch to light mode"
+            }
+            title={theme === "light" ? "Dark mode" : "Light mode"}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
+              <path
+                d="M12 3a9 9 0 0 1 0 18V3z"
+                fill="currentColor"
+                transform={theme === "dark" ? "rotate(180 12 12)" : undefined}
+              />
+            </svg>
+          </button>
+
+          <Link href="/contact" className="m-btn m-nav__desktop-cta">
+            Get in Touch
           </Link>
 
           <button
             type="button"
-            className="site-header__toggle"
+            className="m-nav__mobile-toggle"
             onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
           >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            <span>{menuOpen ? "Close" : "Menu"}</span>
+            {menuOpen ? <X size={15} /> : <Plus size={15} />}
           </button>
         </div>
       </div>
 
       {menuOpen && (
-        <div className="site-header__drawer" role="dialog" aria-label="Mobile menu">
-          <nav className="site-header__drawer-nav">
-            <Link
-              href="/"
-              className={`site-header__drawer-link${pathname === "/" ? " is-active" : ""}`}
-              onClick={() => setMenuOpen(false)}
-            >
-              Home
-            </Link>
-            {NAV_ITEMS.map((item) => {
-              const active = item.match(pathname);
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className={`site-header__drawer-link${active ? " is-active" : ""}`}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+        <div
+          className="m-nav-dropdown"
+          role="dialog"
+          aria-label="Mobile navigation"
+        >
+          {HOME_SECTIONS.map((item) => {
+            const active = isLinkActive(item.id);
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className="m-nav-dropdown__link"
+                onClick={() => setMenuOpen(false)}
+              >
+                {active ? `( ${item.label} )` : item.label}
+              </Link>
+            );
+          })}
           <Link
-            href="/contact"
-            className="btn-pill btn-pill--accent site-header__drawer-cta"
+            href="/about"
+            className="m-nav-dropdown__link"
             onClick={() => setMenuOpen(false)}
           >
-            <span>Start a conversation</span>
-            <span className="btn-pill__icon">
-              <ArrowUpRight size={15} />
-            </span>
+            Full Biography
           </Link>
+          <Link
+            href="/projects"
+            className="m-nav-dropdown__link"
+            onClick={() => setMenuOpen(false)}
+          >
+            All Projects
+          </Link>
+          <div style={{ marginTop: 14 }}>
+            <Link
+              href="/contact"
+              className="m-btn"
+              style={{ width: "100%" }}
+              onClick={() => setMenuOpen(false)}
+            >
+              Get in Touch
+            </Link>
+          </div>
         </div>
       )}
     </header>

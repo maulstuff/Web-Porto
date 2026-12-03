@@ -6,7 +6,7 @@ import { absoluteUrl, PERSON_NAME, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: `Explore selected UI/UX design case studies, corporate websites, agency builds, and e-commerce projects by ${PERSON_NAME} (${SITE_NAME}).`,
+  description: `Explore selected UI/UX design projects and case studies by ${PERSON_NAME} (${SITE_NAME}).`,
   alternates: absoluteUrl("/projects")
     ? { canonical: absoluteUrl("/projects") }
     : undefined,
@@ -15,30 +15,25 @@ export const metadata: Metadata = {
 export default function ProjectsPage() {
   return (
     <main>
-      <SiteHeader variant="light" />
+      <SiteHeader />
 
-      <section className="page-hero">
-        <div className="container">
-          <span className="eyebrow">
-            <span className="eyebrow__dot" />
-            PORTFOLIO ARCHIVE
-          </span>
-          <h1>
-            Selected work crafted for <span>clarity & impact.</span>
-          </h1>
-          <p className="page-hero__lead">
-            A curated collection of digital products, corporate platforms,
-            agency websites, and e-commerce experiences designed from problem
-            framing through final UI.
-          </p>
-        </div>
-      </section>
+      <div className="m-main-curtain">
+        <div className="marble-container m-inner-page">
+          <header className="m-inner-hero">
+            <p className="m-eyebrow">( · Portfolio · )</p>
+            <h1>
+              Selected work <span className="m-hero__italic">that</span> feels
+              clear &amp; purposeful.
+            </h1>
+            <p>
+              Websites, corporate platforms, e-commerce storefronts, and SaaS
+              product concepts crafted from research through final interface.
+            </p>
+          </header>
 
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container">
           <ProjectsArchiveClient />
         </div>
-      </section>
+      </div>
 
       <SiteFooter showCta />
     </main>
